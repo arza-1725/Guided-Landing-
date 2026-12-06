@@ -1,0 +1,349 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[colorlinks=true,linkcolor=blue!50!black]{hyperref}
+
+% Anything not yet measured/recorded shows up in red so it is hard to miss
+\newcommand{\TBD}{\textcolor{red}{\textbf{[TBD]}}}
+
+\title{Ram-Air Parafoil Canopy\\[2pt]\large Design Progress Report}
+\author{Arthas}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+%------------------------------------------------------------
+\section{Overview}
+This report summarises the design work completed so far on the parafoil canopy:
+the airfoil section, the planform, the cell layout, and the full suspension-line
+and steering-line scheme. The canopy is a rectangular planform built from
+$N = 11$ ribs, which form $N-1 = 10$ cells. Suspension lines attach to
+alternating ribs, and steering lines attach at the trailing edge of the two
+outermost ribs.
+
+\begin{table}[h!]
+\centering
+\caption{Design summary.}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+Airfoil section             & Clark Y \\
+Planform                    & Rectangular (no taper, no sweep) \\
+Number of ribs $N$          & 11 \\
+Number of cells             & 10 \\
+Span $b$                    & 1.2\,m \\
+Chord $c$                   & 0.4\,m \\
+Planform area $S$           & 0.48\,m$^2$ \\
+Aspect ratio $AR$           & 3 (3\!:\!1) \\
+Cell width $w$              & 0.12\,m \\
+Ribs carrying suspension lines & 1, 3, 5, 7, 9, 11 \\
+Lines per attached rib      & 4 (at 25, 35, 65, 75\% chord) \\
+Total suspension lines      & 24 \\
+Total suspension line length & 24.696\,m \\
+Steering lines              & 2 $\times$ 103\,cm (outer ribs, trailing edge) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%------------------------------------------------------------
+\section{Airfoil Profile: Clark Y}
+The canopy section is the \textbf{Clark Y}, a classic flat-bottomed profile.
+Its main features are:
+\begin{itemize}
+  \item maximum thickness of about $11.7\%$ of the chord, located at about $30\%$ chord;
+  \item a flat lower surface from roughly $x/c = 0.15$ to the trailing edge;
+  \item a moderately cambered upper surface.
+\end{itemize}
+The flat underside makes the section easy to cut and lay out for the rib
+panels, and it behaves predictably at the low Reynolds numbers a small
+canopy operates at.
+
+Figure~\ref{fig:airfoil} shows the profile to scale, together with the four
+line-attachment stations at $x/c = 0.25,\ 0.35,\ 0.65,\ 0.75$, labelled
+A to D from the leading edge.
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[x=12cm,y=12cm]
+  % Clark Y outline (standard tabulated ordinates, fraction of chord)
+  \draw[thick] plot[smooth] coordinates {
+    (0,0.035) (0.0125,0.0545) (0.025,0.065) (0.05,0.079) (0.075,0.0885)
+    (0.10,0.096) (0.15,0.1069) (0.20,0.1136) (0.30,0.117) (0.40,0.114)
+    (0.50,0.105) (0.60,0.0915) (0.70,0.0735) (0.80,0.052) (0.90,0.028)
+    (0.95,0.0149) (1,0)};
+  \draw[thick] plot[smooth] coordinates {
+    (0,0.035) (0.0125,0.0165) (0.025,0.0093) (0.05,0.0042) (0.075,0.0015)
+    (0.10,0.0003) (0.15,0)};
+  \draw[thick] (0.15,0)--(1,0);
+
+  % attachment stations
+  \foreach \xc/\yc/\lab/\pc in {0.25/0.1155/A/25, 0.35/0.1155/B/35,
+                                0.65/0.0825/C/65, 0.75/0.0628/D/75}{
+    \draw[gray,dashed] (\xc,\yc)--(\xc,-0.012);
+    \node[below,font=\footnotesize] at (\xc,-0.012) {\pc\%};
+    \draw[red,thick] (\xc,\yc)--(\xc,\yc+0.045);
+    \fill[red] (\xc,\yc) circle (1.6pt);
+    \node[above,red,font=\footnotesize\bfseries] at (\xc,\yc+0.045) {\lab};
+  }
+
+  % chord axis
+  \draw[<->,>=Stealth] (0,-0.075)--(1,-0.075) node[midway,below,font=\small] {chord $c$};
+  \node[font=\footnotesize,anchor=east] at (0,0.035) {LE};
+  \node[font=\footnotesize,anchor=west] at (1,0) {TE};
+\end{tikzpicture}
+\caption{Clark Y section to scale, with line-attachment stations A--D at
+25, 35, 65 and 75\% of the chord. Red stubs indicate the suspension lines.}
+\label{fig:airfoil}
+\end{figure}
+
+\paragraph{Attachment stations.} Rows A and B sit near the thickest part of the
+section, where the rib is deepest and strongest, while rows C and D are placed
+aft of mid-chord. Spreading four attachment points over the chord distributes the
+load into the fabric instead of concentrating it on one spot.
+
+\begin{table}[h!]
+\centering
+\caption{Line-attachment stations along the chord.}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Row} & A & B & C & D \\
+\midrule
+$x/c$ & $0.25$ & $0.35$ & $0.65$ & $0.75$ \\
+Distance from LE & $0.25\,c$ & $0.35\,c$ & $0.65\,c$ & $0.75\,c$ \\
+$c = 0.4$\,m & 10\,cm & 14\,cm & 26\,cm & 30\,cm \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%------------------------------------------------------------
+\section{Planform Geometry}
+The top-view projection of the canopy is a \textbf{rectangle}, with span $b$
+(width) and chord $c$ (length). With no taper and no sweep, the chord is
+constant across the whole span, so the taper ratio is $\lambda = 1$.
+
+\subsection{Area and aspect ratio}
+The projected planform area is
+\begin{equation}
+  S = b\,c .
+\end{equation}
+The aspect ratio is defined as
+\begin{equation}
+  AR = \frac{b^{2}}{S} = \frac{b^{2}}{b\,c} = \frac{b}{c} .
+\end{equation}
+For a rectangular planform the two expressions are identical, which gives a
+quick sanity check on the measured values.
+
+\subsection{Numerical values and verification}
+The measured span is $b = 1.2$\,m and the aspect ratio is $AR = 3$. The chord
+follows from $AR = b/c$:
+\begin{equation}
+  c = \frac{b}{AR} = \frac{1.2}{3} = 0.4\ \text{m}.
+\end{equation}
+The planform area is then
+\begin{equation}
+  S = b\,c = 1.2 \times 0.4 = 0.48\ \text{m}^2 .
+\end{equation}
+Cross-checks on the numbers:
+\begin{align}
+  AR &= \frac{b^{2}}{S} = \frac{1.2^{2}}{0.48} = \frac{1.44}{0.48} = 3
+      && \checkmark \\
+  w &= \frac{b}{N-1} = \frac{1.2}{10} = 0.12\ \text{m}
+      && \checkmark \ \text{(matches the measured cell width)}
+\end{align}
+Both checks agree with the measured values. The line-attachment stations
+then sit at $0.25c = 10$\,cm, $0.35c = 14$\,cm, $0.65c = 26$\,cm and
+$0.75c = 30$\,cm behind the leading edge.
+
+\subsection{Rib and cell layout}
+The canopy has $N = 11$ ribs, which gives $N-1 = 10$ cells of equal width:
+\begin{equation}
+  w = \frac{b}{N-1} = \frac{b}{10}.
+\end{equation}
+Numbering the ribs $k = 1, \dots, 11$ from left to right, rib $k$ sits at
+\begin{equation}
+  y_k = (k-1)\,w, \qquad k = 1,\dots,11,
+\end{equation}
+measured from the left tip, so the centre rib ($k=6$) is at $y_6 = b/2 = 0.6$\,m. The attached ribs
+($k = 1,3,5,7,9,11$) sit at $y = 0,\ 0.24,\ 0.48,\ 0.72,\ 0.96,\ 1.20$\,m.
+
+Suspension lines are attached to \emph{alternating} ribs, $k \in \{1,3,5,7,9,11\}$.
+Neighbouring attached ribs are therefore separated by $2w = b/5 = 0.24$\,m.
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \def\W{1.08}   % drawn cell width
+  \def\C{3.6}   % drawn chord
+  \fill[blue!6] (0,0) rectangle (10*\W,\C);
+
+  % ribs
+  \foreach \i in {1,...,11}{
+    \pgfmathsetmacro\xx{(\i-1)*\W}
+    \draw[gray] (\xx,0)--(\xx,\C);
+    \node[above,font=\footnotesize] at (\xx,\C) {\i};
+  }
+  \draw[thick] (0,0) rectangle (10*\W,\C);
+
+  % suspension-line attachment points on alternating ribs
+  \foreach \i in {1,3,5,7,9,11}{
+    \pgfmathsetmacro\xx{(\i-1)*\W}
+    \foreach \p in {0.25,0.35,0.65,0.75}{
+      \pgfmathsetmacro\yy{\C*(1-\p)}
+      \fill[red] (\xx,\yy) circle (2pt);
+    }
+  }
+
+  % row labels at the left tip
+  \foreach \p/\lab/\pc in {0.25/A/25,0.35/B/35,0.65/C/65,0.75/D/75}{
+    \pgfmathsetmacro\yy{\C*(1-\p)}
+    \node[left,font=\footnotesize] at (0,\yy) {\lab\ (\pc\%)};
+  }
+
+  % steering lines at the TE of the outermost ribs
+  \foreach \xx/\anch in {0/right,{10*\W}/left}{
+    \draw[blue!60!black,very thick,-{Stealth}] (\xx,0)--(\xx,-0.7);
+    \node[\anch,font=\footnotesize,blue!60!black] at (\xx,-0.55) {steering, 103\,cm};
+  }
+
+  % centre line
+  \draw[dash dot,gray] (5*\W,-0.2)--(5*\W,\C+0.15);
+
+  % LE / TE
+  \node[font=\footnotesize\bfseries] at (-1.9,\C) {LE};
+  \node[font=\footnotesize\bfseries] at (-1.9,0) {TE};
+  \draw[-{Stealth}] (-2.5,\C)--(-2.5,\C-0.9) node[midway,left,font=\footnotesize]{flow};
+
+  % dimensions
+  \draw[<->,>=Stealth] (0,-1.3)--(10*\W,-1.3) node[midway,below,font=\small] {span $b = 1.2$\,m};
+  \draw[<->,>=Stealth] (10*\W+0.6,0)--(10*\W+0.6,\C) node[midway,right,font=\small] {$c = 0.4$\,m};
+  \draw[<->,>=Stealth] (5*\W,\C+0.75)--(6*\W,\C+0.75)
+        node[midway,above,font=\small] {$w=0.12$\,m};
+\end{tikzpicture}
+\caption{Top-view planform (drawn to scale, $AR = 3$). Numbers above the canopy are
+rib indices. Red dots mark suspension-line attachments (rows A--D, 4 per attached
+rib), and the blue arrows are the two steering lines at the trailing edge of
+ribs 1 and 11. Rib 6 (centre line) carries no lines.}
+\label{fig:planform}
+\end{figure}
+
+%------------------------------------------------------------
+\section{Suspension Lines}
+Each of the six attached ribs carries four lines, one per row (A, B, C, D) at
+$x/c = 0.25, 0.35, 0.65, 0.75$, giving
+\begin{equation}
+  6 \text{ ribs} \times 4 \text{ lines} = 24 \text{ suspension lines.}
+\end{equation}
+Because the canopy is symmetric, ribs are paired about the centre rib:
+$(5,7)$, $(3,9)$ and $(1,11)$. Each pair shares the same line lengths.
+
+\subsection{Line lengths}
+Lengths increase from the centre towards the tips, and from row A to row D
+within each rib pair. Rows A and B share one length on every rib pair.
+
+\begin{table}[h!]
+\centering
+\caption{Suspension-line lengths and totals.}
+\begin{tabular}{@{}llcrr@{}}
+\toprule
+\textbf{Ribs} & \textbf{Row} & \textbf{No. of lines} & \textbf{Length each (cm)} & \textbf{Total (cm)} \\
+\midrule
+5 \& 7   & A    & 2 & 99.8  & 199.6 \\
+         & B    & 2 & 99.8  & 199.6 \\
+         & C    & 2 & 101.3 & 202.6 \\
+         & D    & 2 & 102.3 & 204.6 \\
+\cmidrule(l){2-5}
+         & \multicolumn{3}{r}{\textit{Subtotal}} & 806.4 \\
+\midrule
+3 \& 9   & A    & 2 & 101.0 & 202.0 \\
+         & B    & 2 & 101.0 & 202.0 \\
+         & C    & 2 & 102.5 & 205.0 \\
+         & D    & 2 & 103.4 & 206.8 \\
+\cmidrule(l){2-5}
+         & \multicolumn{3}{r}{\textit{Subtotal}} & 815.8 \\
+\midrule
+1 \& 11  & A    & 2 & 105.0 & 210.0 \\
+         & B    & 2 & 105.0 & 210.0 \\
+         & C    & 2 & 106.4 & 212.8 \\
+         & D    & 2 & 107.3 & 214.6 \\
+\cmidrule(l){2-5}
+         & \multicolumn{3}{r}{\textit{Subtotal}} & 847.4 \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Total (24 lines)}} & & \textbf{2469.6} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Summing the three subtotals,
+\begin{equation}
+  L_{\text{susp}} = 806.4 + 815.8 + 847.4 = 2469.6\ \text{cm} = 24.696\ \text{m}.
+\end{equation}
+
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar,
+  bar width=13pt,
+  width=0.85\linewidth,
+  height=7.5cm,
+  symbolic x coords={r57,r39,r111},
+  xtick=data,
+  xticklabels={Ribs 5 \& 7, Ribs 3 \& 9, Ribs 1 \& 11},
+  ymin=96, ymax=112,
+  ylabel={Line length (cm)},
+  enlarge x limits=0.25,
+  legend style={at={(0.5,-0.15)},anchor=north,legend columns=4,draw=none},
+  nodes near coords,
+  nodes near coords style={rotate=90,anchor=west,font=\tiny},
+  ymajorgrids, grid style={gray!25},
+]
+\addplot[fill=blue!55]   coordinates {(r57,99.8)  (r39,101.0) (r111,105.0)};
+\addplot[fill=cyan!55]   coordinates {(r57,99.8)  (r39,101.0) (r111,105.0)};
+\addplot[fill=orange!65] coordinates {(r57,101.3) (r39,102.5) (r111,106.4)};
+\addplot[fill=red!60]    coordinates {(r57,102.3) (r39,103.4) (r111,107.3)};
+\legend{Row A,Row B,Row C,Row D}
+\end{axis}
+\end{tikzpicture}
+\caption{Suspension-line length by rib pair and row. The vertical axis starts at
+96\,cm so the differences between rows are visible.}
+\label{fig:lengths}
+\end{figure}
+
+%------------------------------------------------------------
+\section{Steering Lines}
+Steering lines are attached to the \textbf{trailing edge only}, on the two
+outermost ribs (ribs 1 and 11), and are $103$\,cm long each:
+\begin{equation}
+  L_{\text{steer}} = 2 \times 103\ \text{cm} = 206\ \text{cm} = 2.06\ \text{m}.
+\end{equation}
+Pulling one side deflects the trailing edge of that tip and turns the canopy
+towards that side.
+
+The total line length used, suspension plus steering, is
+\begin{equation}
+  L_{\text{total}} = 24.696 + 2.06 = 26.756\ \text{m}.
+\end{equation}
+
+%------------------------------------------------------------
+\section{Summary and Open Items}
+Completed so far:
+\begin{itemize}
+  \item Clark Y section selected, with line stations fixed at 25, 35, 65 and 75\% chord.
+  \item Rectangular planform defined: $b = 1.2$\,m, $c = 0.4$\,m, $S = 0.48$\,m$^2$, $AR = 3$.
+  \item 11-rib, 10-cell layout, with lines on alternating ribs (24 lines in total).
+  \item Full suspension-line length schedule ($24.696$\,m) and 103\,cm steering lines.
+\end{itemize}
+
+All main geometric parameters are now recorded: $b = 1.2$\,m, $c = 0.4$\,m, $S = 0.48$\,m$^2$, $AR = 3$ and $w = 0.12$\,m.
+
+\end{document}
